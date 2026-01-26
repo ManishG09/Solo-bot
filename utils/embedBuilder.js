@@ -71,8 +71,47 @@ const createProfileEmbed = (dbUser, activeHunter, discordUser) => {
     return embed;
 };
 
+const createShopEmbed = (dbUser) => {
+    return new EmbedBuilder()
+        .setTitle('🏪 Hunter Shop')
+        .setDescription(`Welcome to the shop! You current balance: 💰 **${dbUser.gold}** gold.`)
+        .addFields(
+            {
+                name: '1️⃣ Basic Pack - 💰 200 gold',
+                value: 'Contains 1 random hunter.\n• Common: 70%\n• Rare: 25%\n• Epic: 5%'
+            },
+            {
+                name: '2️⃣ Premium Pack - 💰 500 gold',
+                value: 'Contains 1 random hunter. Guaranteed Rare or better chance!\n• Common: 50%\n• Rare: 40%\n• Epic: 10%'
+            }
+        )
+        .setColor('#f1c40f')
+        .setFooter({ text: 'Use /shop buy [basic/premium] or !shop buy [basic/premium]' });
+};
+
+const createPackOpeningEmbed = (hunter) => {
+    const color = {
+        'Common': '#95a5a6',
+        'Rare': '#3498db',
+        'Epic': '#9b59b6'
+    }[hunter.rarity] || '#ffffff';
+
+    return new EmbedBuilder()
+        .setTitle('✨ Pack Opened!')
+        .setDescription(`You received: **${hunter.emoji} ${hunter.name}**!`)
+        .addFields(
+            { name: 'Rarity', value: hunter.rarity, inline: true },
+            { name: 'Type', value: hunter.type, inline: true },
+            { name: 'Stats', value: `HP: ${hunter.maxHp} | ATK: ${hunter.attack} | DEF: ${hunter.defense}\nSPD: ${hunter.speed} | SP: ${hunter.specialPower}` }
+        )
+        .setColor(color)
+        .setThumbnail(null); // Could add hunter image here
+};
+
 module.exports = {
     createWelcomeEmbed,
     createErrorEmbed,
-    createProfileEmbed
+    createProfileEmbed,
+    createShopEmbed,
+    createPackOpeningEmbed
 };
