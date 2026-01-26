@@ -1,8 +1,16 @@
-require('dotenv').config();
+const { validateEnv } = require('./utils/envCheck');
+const dns = require('dns');
+
+// Force Google DNS for SRV resolution
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
+validateEnv(); // Validate environment variables before anything else
+
+const { connectDB } = require('./config/database');
+const config = require('./config');
 const fs = require('fs');
 const path = require('path');
-const { Client, Collection, GatewayIntentBits, EmbedBuilder } = require('discord.js');
-const mongoose = require('mongoose');
+const { Client, Collection, GatewayIntentBits } = require('discord.js');
 
 // Initialize Client
 const client = new Client({
@@ -15,7 +23,7 @@ const client = new Client({
 
 // Command Collection
 client.commands = new Collection();
-const prefix = process.env.PREFIX || '!';
+const prefix = config.prefix;
 
 // Load Commands
 const commandsPath = path.join(__dirname, 'commands');
@@ -30,21 +38,12 @@ for (const file of commandFiles) {
 }
 
 // Database Connection
-const mongoUri = process.env.MONGODB_URI;
-if (mongoUri && !mongoUri.includes('your_')) {
-    mongoose.connect(mongoUri)
-        .then(() => console.log('Connected to MongoDB'))
-        .catch(err => console.error('MongoDB connection error:', err));
-} else {
-    console.warn('⚠️ MONGODB_URI not set or placeholder. Database features may not work.');
-}
+connectDB();
 
 const { checkRegistration } = require('./utils/validators');
 
-/**
- * Shared Command Handler
- * Normalizes context and enforces registration gatekeeping
- */
+const { MessageFlags } = require('discord.js');
+
 const handleCommand = async (command, input, args = []) => {
     const isInteraction = input.isChatInputCommand?.() || input.isCommand?.();
 
@@ -57,12 +56,17 @@ const handleCommand = async (command, input, args = []) => {
         isInteraction,
         reply: async (payload) => {
             if (isInteraction) {
+                // Handle ephemeral deprecation: map to flags
+                if (payload.ephemeral) {
+                    payload.flags = [MessageFlags.Ephemeral];
+                    delete payload.ephemeral;
+                }
+
                 if (input.replied || input.deferred) {
                     return await input.followUp(payload);
                 }
                 return await input.reply(payload);
             } else {
-                // message.channel.send behavior via bot.reply normalization
                 return await input.reply(payload);
             }
         }
@@ -82,9 +86,9 @@ const handleCommand = async (command, input, args = []) => {
 
         if (isInteraction) {
             if (input.replied || input.deferred) {
-                await input.followUp({ content: errorMsg, ephemeral: true });
+                await input.followUp({ content: errorMsg, flags: [MessageFlags.Ephemeral] });
             } else {
-                await input.reply({ content: errorMsg, ephemeral: true });
+                await input.reply({ content: errorMsg, flags: [MessageFlags.Ephemeral] });
             }
         } else {
             await input.reply(errorMsg);
@@ -115,16 +119,34 @@ client.on('messageCreate', async message => {
     await handleCommand(command, message, args);
 });
 
-client.once('ready', () => {
-    console.log(`Ready! Logged in as ${client.user.tag}`);
-    console.log(`Commands loaded: ${client.commands.size}`);
-    console.log(`Default Prefix: ${prefix}`);
+client.once('clientReady', async () => {
+    console.log(`✅ Success: Logged in as ${client.user.tag}`);
+    console.log(`📦 Commands loaded: ${client.commands.size}`);
+    console.log(`🤖 Default Prefix: ${prefix}`);
+
+    // Set bot activity
+    client.user.setActivity('/help | Solo Leveling RPG', { type: 'PLAYING' });
+
+    // Initialize cache
+    try {
+        const cacheService = require('./services/cacheService');
+        await cacheService.refresh();
+        console.log('✅ Cache initialized successfully');
+    } catch (error) {
+        console.error('⚠️ Warning: Cache initialization failed:', error.message);
+    }
+});
+
+// Global error handlers
+process.on('unhandledRejection', (error) => {
+    console.error('❌ Unhandled promise rejection:', error);
+});
+
+process.on('uncaughtException', (error) => {
+    console.error('❌ Uncaught exception:', error);
+    process.exit(1);
 });
 
 // Log In
-const token = process.env.DISCORD_TOKEN;
-if (token && !token.includes('your_')) {
-    client.login(token);
-} else {
-    console.error('❌ DISCORD_TOKEN is missing or a placeholder. Bot cannot start.');
-}
+const token = config.discordToken;
+client.login(token);

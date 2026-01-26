@@ -1,14 +1,10 @@
 const Hunter = require('../models/Hunter');
+const CONSTANTS = require('../utils/constants');
 
 /**
  * Reward Service
  * Handles pack opening and collection logic.
  */
-
-const RARITY_WEIGHTS = {
-    basic: { 'Common': 0.70, 'Rare': 0.25, 'Epic': 0.05 },
-    premium: { 'Common': 0.50, 'Rare': 0.40, 'Epic': 0.10 }
-};
 
 /**
  * Rolls for a hunter based on pack type.
@@ -16,7 +12,9 @@ const RARITY_WEIGHTS = {
  * @returns {Promise<Object>} - The rolled hunter data
  */
 const rollHunterForPack = async (packType) => {
-    const weights = RARITY_WEIGHTS[packType] || RARITY_WEIGHTS.basic;
+    const weights = packType === 'premium'
+        ? CONSTANTS.RARITY_WEIGHTS.PREMIUM
+        : CONSTANTS.RARITY_WEIGHTS.BASIC;
     const rand = Math.random();
 
     let rolledRarity = 'Common';
@@ -64,14 +62,19 @@ const formatHunterInstance = (template) => {
  */
 const calculateBattleRewards = (monsterLevel, result) => {
     if (result === 'win') {
-        // 15-70 gold (scales with level: approx 15 + level * 5)
-        const baseGold = 15;
-        const gold = Math.floor(baseGold + (monsterLevel * 5) + (Math.random() * 10));
-        const xp = 20 + (monsterLevel * 10);
+        const gold = Math.floor(
+            CONSTANTS.REWARDS.WIN_BASE_GOLD +
+            (monsterLevel * CONSTANTS.REWARDS.WIN_GOLD_PER_LEVEL) +
+            (Math.random() * 10)
+        );
+        const xp = CONSTANTS.REWARDS.WIN_BASE_XP + (monsterLevel * CONSTANTS.REWARDS.WIN_XP_PER_LEVEL);
         return { gold, xp };
     } else {
         // Consolation prize
-        return { gold: 5, xp: 5 };
+        return {
+            gold: CONSTANTS.REWARDS.LOSS_GOLD,
+            xp: CONSTANTS.REWARDS.LOSS_XP
+        };
     }
 };
 

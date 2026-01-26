@@ -34,7 +34,73 @@ const isUserRegistered = async (userId) => {
     return !!user;
 };
 
+/**
+ * Sanitizes user input to prevent injection attacks
+ * @param {string} input - The input string to sanitize
+ * @returns {string} - Sanitized string
+ */
+const sanitizeInput = (input) => {
+    if (typeof input !== 'string') return '';
+
+    // Remove any potential MongoDB operators
+    return input.replace(/[${}]/g, '').trim();
+};
+
+/**
+ * Validates a hunter ID
+ * @param {string} hunterId - The hunter ID to validate
+ * @returns {number|null} - Parsed hunter ID or null if invalid
+ */
+const validateHunterId = (hunterId) => {
+    const parsed = parseInt(hunterId);
+    if (isNaN(parsed) || parsed < 1) {
+        return null;
+    }
+    return parsed;
+};
+
+/**
+ * Validates a number is within range
+ * @param {number} value - The value to check
+ * @param {number} min - Minimum value
+ * @param {number} max - Maximum value
+ * @returns {boolean} - True if valid
+ */
+const isInRange = (value, min, max) => {
+    return typeof value === 'number' && value >= min && value <= max;
+};
+
+/**
+ * Rate limiting helper - checks if user is making too many requests
+ * @param {string} userId - The user ID
+ * @param {Map} rateLimitMap - Map to track requests
+ * @param {number} maxRequests - Max requests allowed
+ * @param {number} windowMs - Time window in milliseconds
+ * @returns {boolean} - True if rate limit exceeded
+ */
+const isRateLimited = (userId, rateLimitMap, maxRequests = 5, windowMs = 60000) => {
+    const now = Date.now();
+    const userRequests = rateLimitMap.get(userId) || [];
+
+    // Filter out old requests outside the window
+    const recentRequests = userRequests.filter(timestamp => now - timestamp < windowMs);
+
+    if (recentRequests.length >= maxRequests) {
+        return true;
+    }
+
+    // Add current request
+    recentRequests.push(now);
+    rateLimitMap.set(userId, recentRequests);
+
+    return false;
+};
+
 module.exports = {
     checkRegistration,
-    isUserRegistered
+    isUserRegistered,
+    sanitizeInput,
+    validateHunterId,
+    isInRange,
+    isRateLimited
 };

@@ -1,6 +1,8 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { createShopEmbed, createPackOpeningEmbed, createErrorEmbed } = require('../utils/embedBuilder');
 const { rollHunterForPack, formatHunterInstance } = require('../services/rewardService');
+const { canAddHunter } = require('../services/userService');
+const CONSTANTS = require('../utils/constants');
 
 module.exports = {
     name: 'shop',
@@ -21,8 +23,8 @@ module.exports = {
                         .setDescription('The pack to buy')
                         .setRequired(true)
                         .addChoices(
-                            { name: 'Basic (200g)', value: 'basic' },
-                            { name: 'Premium (500g)', value: 'premium' }
+                            { name: `Basic (${CONSTANTS.PACK_COSTS.BASIC}g)`, value: 'basic' },
+                            { name: `Premium (${CONSTANTS.PACK_COSTS.PREMIUM}g)`, value: 'premium' }
                         ))),
 
     async execute(ctx) {
@@ -49,7 +51,15 @@ module.exports = {
                 return reply({ embeds: [createErrorEmbed('Please specify a valid pack: `basic` or `premium`.')], ephemeral: true });
             }
 
-            const cost = packType === 'basic' ? 200 : 500;
+            // Check collection limit
+            if (!canAddHunter(dbUser)) {
+                return reply({
+                    embeds: [createErrorEmbed(`🚫 Hunter collection full! You can only have **${CONSTANTS.COLLECTION.MAX_HUNTERS}** hunters. Consider releasing some hunters first.`)],
+                    ephemeral: true
+                });
+            }
+
+            const cost = packType === 'basic' ? CONSTANTS.PACK_COSTS.BASIC : CONSTANTS.PACK_COSTS.PREMIUM;
 
             if (dbUser.gold < cost) {
                 return reply({

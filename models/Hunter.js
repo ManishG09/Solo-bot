@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const HunterSchema = new mongoose.Schema({
-    hunterId: { type: String, required: true, unique: true },
+    hunterId: { type: Number, required: true, unique: true },
     name: { type: String, required: true },
     rarity: { type: String, enum: ['Common', 'Rare', 'Epic'], required: true },
     type: { type: String, enum: ['Fire', 'Water', 'Nature', 'Dark', 'Light'], required: true },
@@ -26,5 +26,13 @@ const HunterSchema = new mongoose.Schema({
     description: { type: String },
     emoji: { type: String }
 });
+
+// Index for performance when querying by rarity
+HunterSchema.index({ rarity: 1 });
+
+HunterSchema.statics.getNextId = async function () {
+    const lastHunter = await this.findOne().sort({ hunterId: -1 });
+    return lastHunter ? lastHunter.hunterId + 1 : 1;
+};
 
 module.exports = mongoose.model('Hunter', HunterSchema);

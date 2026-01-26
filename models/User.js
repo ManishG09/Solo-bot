@@ -8,11 +8,13 @@ const UserSchema = new mongoose.Schema({
     level: { type: Number, default: 1 },
     xp: { type: Number, default: 0 },
     gold: { type: Number, default: 100 },
+    totalWins: { type: Number, default: 0 },
+    totalLosses: { type: Number, default: 0 },
 
     // Hunter Management
-    activeHunterId: { type: String },
+    activeHunterId: { type: Number },
     hunters: [{
-        hunterId: { type: String, required: true },
+        hunterId: { type: Number, required: true },
         name: { type: String },
         rarity: { type: String },
         type: { type: String },
@@ -25,6 +27,13 @@ const UserSchema = new mongoose.Schema({
         defense: { type: Number },
         speed: { type: Number },
         specialPower: { type: Number },
+        specialAbility: {
+            name: { type: String },
+            description: { type: String },
+            procRate: { type: Number },
+            damageMultiplier: { type: Number },
+            spCost: { type: Number }
+        },
 
         // Cooldown Tracking
         consecutiveHunts: { type: Number, default: 0 },
@@ -52,6 +61,9 @@ const UserSchema = new mongoose.Schema({
     newPlayerExpiresAt: { type: Date },
     tutorialCompleted: { type: Boolean, default: false },
 
+    // Hunter Switching
+    lastSwitchAt: { type: Date },
+
     // Metadata
     createdAt: { type: Date, default: Date.now },
     lastActive: { type: Date, default: Date.now }
@@ -59,6 +71,10 @@ const UserSchema = new mongoose.Schema({
     toJSON: { virtuals: true },
     toObject: { virtuals: true }
 });
+
+// Indexes for performance
+UserSchema.index({ userId: 1 }, { unique: true });
+UserSchema.index({ activeHunterId: 1 });
 
 // Virtual for XP required to reach the next level
 UserSchema.virtual('xpToNextLevel').get(function () {

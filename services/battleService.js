@@ -105,7 +105,12 @@ const simulateBattle = (hunter, monster) => {
                 damage: attackResult.damage,
                 dodged: attackResult.dodged,
                 special: attackResult.special,
-                defenderHp: currentDefender.currentHp
+                defenderHp: currentDefender.currentHp,
+                // Track complete battle state for embeds
+                hunterHp: h.currentHp,
+                monsterHp: m.currentHp,
+                hunterSP: h.currentSP,
+                monsterSP: m.currentSP
             });
 
             return currentDefender.currentHp <= 0;

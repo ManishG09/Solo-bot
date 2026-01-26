@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const Hunter = require('../models/Hunter');
+const CONSTANTS = require('../utils/constants');
 
 /**
  * User Service
@@ -12,7 +13,7 @@ const Hunter = require('../models/Hunter');
  * @returns {Promise<Object>} - A random hunter template
  */
 const rollHunter = async (customWeights = null) => {
-    const weights = customWeights || { 'Common': 0.70, 'Rare': 0.25, 'Epic': 0.05 };
+    const weights = customWeights || CONSTANTS.RARITY_WEIGHTS.BASIC;
     const rand = Math.random();
 
     let rolledRarity = 'Common';
@@ -22,8 +23,6 @@ const rollHunter = async (customWeights = null) => {
         rolledRarity = 'Rare';
     }
 
-    // Placeholder: In a real environment, we query the Hunter templates.
-    // Since .env is not set, we'll return a placeholder if DB is not connected.
     try {
         const templates = await Hunter.find({ rarity: rolledRarity });
         if (templates && templates.length > 0) {
@@ -35,7 +34,7 @@ const rollHunter = async (customWeights = null) => {
 
     // Fallback placeholder data if DB is unavailable
     return {
-        hunterId: `placeholder_${rolledRarity.toLowerCase()}`,
+        hunterId: 1,
         name: `Starter ${rolledRarity}`,
         rarity: rolledRarity,
         type: 'Nature',
@@ -68,9 +67,11 @@ const registerUser = async (discordUser) => {
             username: discordUser.username,
             level: 1,
             xp: 0,
-            gold: 100,
+            gold: CONSTANTS.REWARDS.STARTING_GOLD,
+            totalWins: 0,
+            totalLosses: 0,
             isNewPlayer: true,
-            newPlayerExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+            newPlayerExpiresAt: new Date(Date.now() + CONSTANTS.DAILY_LIMITS.NEW_PLAYER_DURATION),
             tutorialCompleted: false,
             activeHunterId: starterTemplate.hunterId,
             hunters: [{
@@ -85,6 +86,7 @@ const registerUser = async (discordUser) => {
                 defense: starterTemplate.baseDef,
                 speed: starterTemplate.baseSpeed,
                 specialPower: starterTemplate.baseSpecialPower,
+                specialAbility: starterTemplate.specialAbility ? { ...starterTemplate.specialAbility } : null,
                 acquiredAt: new Date()
             }]
         });
@@ -102,7 +104,63 @@ const registerUser = async (discordUser) => {
     }
 };
 
+/**
+ * Checks and handles hunter level-up.
+ * @param {Object} hunter - The hunter subdocument
+ * @returns {Object} - The (possibly) updated hunter and levelUpCount
+ */
+const checkHunterLevelUp = (hunter) => {
+    let levelUpCount = 0;
+    const xpPerLevel = CONSTANTS.LEVELING.HUNTER_XP_PER_LEVEL;
+    const gains = CONSTANTS.LEVELING.HUNTER_STAT_GAINS;
+
+    while (hunter.xp >= hunter.level * xpPerLevel) {
+        hunter.xp -= hunter.level * xpPerLevel;
+        hunter.level += 1;
+        levelUpCount += 1;
+
+        // Apply stat bonuses
+        hunter.maxHp += gains.HP;
+        hunter.attack += gains.ATK;
+        hunter.defense += gains.DEF;
+        hunter.speed += gains.SPD;
+        hunter.specialPower += gains.SP;
+    }
+
+    return { hunter, levelUpCount };
+};
+
+/**
+ * Checks and handles player level-up.
+ * @param {Object} dbUser - The user document
+ * @returns {Object} - Updated user and levelUpCount
+ */
+const checkPlayerLevelUp = (dbUser) => {
+    let levelUpCount = 0;
+    const xpPerLevel = CONSTANTS.LEVELING.XP_PER_LEVEL;
+
+    while (dbUser.xp >= dbUser.level * xpPerLevel) {
+        dbUser.xp -= dbUser.level * xpPerLevel;
+        dbUser.level += 1;
+        levelUpCount += 1;
+    }
+
+    return { dbUser, levelUpCount };
+};
+
+/**
+ * Checks if user can add more hunters to collection.
+ * @param {Object} dbUser - The user document
+ * @returns {boolean} - True if can add more hunters
+ */
+const canAddHunter = (dbUser) => {
+    return dbUser.hunters.length < CONSTANTS.COLLECTION.MAX_HUNTERS;
+};
+
 module.exports = {
     registerUser,
-    rollHunter
+    rollHunter,
+    checkHunterLevelUp,
+    checkPlayerLevelUp,
+    canAddHunter
 };

@@ -1,11 +1,12 @@
-require('dotenv').config();
-const mongoose = require('mongoose');
+const { connectDB } = require('../config/database');
+const config = require('../config');
 const Hunter = require('../models/Hunter');
 const Monster = require('../models/Monster');
 
+
 const hunters = [
     {
-        hunterId: "hunter_forest_wolf",
+        hunterId: 1,
         name: "Forest Wolf",
         rarity: "Common",
         type: "Nature",
@@ -24,7 +25,7 @@ const hunters = [
         emoji: "🐺"
     },
     {
-        hunterId: "hunter_rock_golem",
+        hunterId: 2,
         name: "Rock Golem",
         rarity: "Common",
         type: "Nature",
@@ -43,7 +44,7 @@ const hunters = [
         emoji: "🗿"
     },
     {
-        hunterId: "hunter_ember_sprite",
+        hunterId: 3,
         name: "Ember Sprite",
         rarity: "Common",
         type: "Fire",
@@ -62,7 +63,7 @@ const hunters = [
         emoji: "🔥"
     },
     {
-        hunterId: "hunter_frost_fox",
+        hunterId: 4,
         name: "Frost Fox",
         rarity: "Common",
         type: "Water",
@@ -81,7 +82,7 @@ const hunters = [
         emoji: "❄️"
     },
     {
-        hunterId: "hunter_shadow_bat",
+        hunterId: 5,
         name: "Shadow Bat",
         rarity: "Common",
         type: "Dark",
@@ -100,7 +101,7 @@ const hunters = [
         emoji: "🦇"
     },
     {
-        hunterId: "hunter_thunder_lion",
+        hunterId: 6,
         name: "Thunder Lion",
         rarity: "Rare",
         type: "Light",
@@ -119,7 +120,7 @@ const hunters = [
         emoji: "⚡"
     },
     {
-        hunterId: "hunter_aqua_serpent",
+        hunterId: 7,
         name: "Aqua Serpent",
         rarity: "Rare",
         type: "Water",
@@ -138,7 +139,7 @@ const hunters = [
         emoji: "🐍"
     },
     {
-        hunterId: "hunter_magma_titan",
+        hunterId: 8,
         name: "Magma Titan",
         rarity: "Rare",
         type: "Fire",
@@ -157,7 +158,7 @@ const hunters = [
         emoji: "🌋"
     },
     {
-        hunterId: "hunter_celestial_phoenix",
+        hunterId: 9,
         name: "Celestial Phoenix",
         rarity: "Epic",
         type: "Light",
@@ -176,7 +177,7 @@ const hunters = [
         emoji: "🦅"
     },
     {
-        hunterId: "hunter_void_dragon",
+        hunterId: 10,
         name: "Void Dragon",
         rarity: "Epic",
         type: "Dark",
@@ -198,7 +199,7 @@ const hunters = [
 
 const monsters = [
     {
-        mobId: "mob_goblin",
+        mobId: 1,
         name: "Goblin",
         type: "Nature",
         baseHp: 80,
@@ -218,7 +219,7 @@ const monsters = [
         maxPlayerLevel: 5
     },
     {
-        mobId: "mob_slime",
+        mobId: 2,
         name: "Slime",
         type: "Water",
         baseHp: 70,
@@ -238,7 +239,7 @@ const monsters = [
         maxPlayerLevel: 5
     },
     {
-        mobId: "mob_imp",
+        mobId: 3,
         name: "Imp",
         type: "Dark",
         baseHp: 90,
@@ -258,7 +259,7 @@ const monsters = [
         maxPlayerLevel: 8
     },
     {
-        mobId: "mob_flame_sprite",
+        mobId: 4,
         name: "Flame Sprite",
         type: "Fire",
         baseHp: 85,
@@ -278,7 +279,7 @@ const monsters = [
         maxPlayerLevel: 8
     },
     {
-        mobId: "mob_stone_elemental",
+        mobId: 5,
         name: "Stone Elemental",
         type: "Nature",
         baseHp: 120,
@@ -298,7 +299,7 @@ const monsters = [
         maxPlayerLevel: 12
     },
     {
-        mobId: "mob_ice_wraith",
+        mobId: 6,
         name: "Ice Wraith",
         type: "Water",
         baseHp: 110,
@@ -318,7 +319,7 @@ const monsters = [
         maxPlayerLevel: 15
     },
     {
-        mobId: "mob_shadow_demon",
+        mobId: 7,
         name: "Shadow Demon",
         type: "Dark",
         baseHp: 140,
@@ -338,7 +339,7 @@ const monsters = [
         maxPlayerLevel: 18
     },
     {
-        mobId: "mob_ancient_drake",
+        mobId: 8,
         name: "Ancient Drake",
         type: "Fire",
         baseHp: 180,
@@ -361,13 +362,12 @@ const monsters = [
 
 async function seedDatabase() {
     try {
-        const mongoUri = process.env.MONGODB_URI;
-        if (!mongoUri || mongoUri.includes('your_')) {
-            console.warn('⚠️  Skipping seed: MONGODB_URI is not set or is still a placeholder.');
+        if (!config.mongoUri || config.mongoUri.includes('your_')) {
+            console.warn('⚠️ Skipping seed: MONGODB_URI is not set or is still a placeholder.');
             process.exit(0);
         }
 
-        await mongoose.connect(mongoUri);
+        await connectDB();
         console.log('Connected to MongoDB for seeding...');
 
         // Clear existing data
