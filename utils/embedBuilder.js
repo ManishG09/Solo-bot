@@ -171,6 +171,24 @@ const createHuntResultEmbed = (winner, rewards, hunter, monster) => {
         .setFooter({ text: `Final Stats: ${hunter.name} at ${hunter.hp} HP.` });
 };
 
+const createHuntersListEmbed = (dbUser, page = 0) => {
+    const huntersPerPage = 10;
+    const start = page * huntersPerPage;
+    const end = start + huntersPerPage;
+    const totalPages = Math.ceil(dbUser.hunters.length / huntersPerPage);
+
+    const hunterList = dbUser.hunters.slice(start, end).map(h => {
+        const isActive = h.hunterId === dbUser.activeHunterId ? '✅ ' : '▫️ ';
+        return `${isActive}**${h.name}** (Lvl ${h.level}) - ${h.rarity}\nID: \`${h.hunterId}\``;
+    }).join('\n\n');
+
+    return new EmbedBuilder()
+        .setTitle('🎒 Your Hunter Collection')
+        .setDescription(hunterList || 'No hunters found.')
+        .setColor('#3498db')
+        .setFooter({ text: `Page ${page + 1}/${totalPages} • Use /switch [id] to change active hunter.` });
+};
+
 module.exports = {
     createWelcomeEmbed,
     createErrorEmbed,
@@ -179,5 +197,6 @@ module.exports = {
     createPackOpeningEmbed,
     createHuntPrepEmbed,
     createBattleEmbed,
-    createHuntResultEmbed
+    createHuntResultEmbed,
+    createHuntersListEmbed
 };
