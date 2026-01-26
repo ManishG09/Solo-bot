@@ -49,61 +49,60 @@ const rollHunter = async (customWeights = null) => {
 };
 
 /**
- * Automatically registers a user if they don't exist.
+ * Registers a new user with a starter hunter and gold.
  * @param {Object} discordUser - The Discord user object (id, username)
- * @returns {Promise<Object>} - The user document and whether they were newly created
+ * @returns {Promise<Object>} - The newly created user document
  */
-const autoRegister = async (discordUser) => {
+const registerUser = async (discordUser) => {
     try {
         let user = await User.findOne({ userId: discordUser.id });
-        let isNew = false;
 
-        if (!user) {
-            isNew = true;
-            const starterTemplate = await rollHunter();
-
-            user = new User({
-                userId: discordUser.id,
-                username: discordUser.username,
-                level: 1,
-                xp: 0,
-                gold: 100,
-                isNewPlayer: true,
-                newPlayerExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-                tutorialCompleted: false,
-                activeHunterId: starterTemplate.hunterId,
-                hunters: [{
-                    hunterId: starterTemplate.hunterId,
-                    name: starterTemplate.name,
-                    rarity: starterTemplate.rarity,
-                    type: starterTemplate.type,
-                    level: 1,
-                    xp: 0,
-                    maxHp: starterTemplate.baseHp,
-                    attack: starterTemplate.baseAtk,
-                    defense: starterTemplate.baseDef,
-                    speed: starterTemplate.baseSpeed,
-                    specialPower: starterTemplate.baseSpecialPower,
-                    acquiredAt: new Date()
-                }]
-            });
-
-            // Placeholder: Don't save if DB is missing
-            if (User.db.readyState === 1) {
-                await user.save();
-            } else {
-                console.warn('DB not connected, skipping user save in autoRegister.');
-            }
+        if (user) {
+            throw new Error('User already registered');
         }
 
-        return { user, isNew };
+        const starterTemplate = await rollHunter();
+
+        user = new User({
+            userId: discordUser.id,
+            username: discordUser.username,
+            level: 1,
+            xp: 0,
+            gold: 100,
+            isNewPlayer: true,
+            newPlayerExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+            tutorialCompleted: false,
+            activeHunterId: starterTemplate.hunterId,
+            hunters: [{
+                hunterId: starterTemplate.hunterId,
+                name: starterTemplate.name,
+                rarity: starterTemplate.rarity,
+                type: starterTemplate.type,
+                level: 1,
+                xp: 0,
+                maxHp: starterTemplate.baseHp,
+                attack: starterTemplate.baseAtk,
+                defense: starterTemplate.baseDef,
+                speed: starterTemplate.baseSpeed,
+                specialPower: starterTemplate.baseSpecialPower,
+                acquiredAt: new Date()
+            }]
+        });
+
+        if (User.db.readyState === 1) {
+            await user.save();
+        } else {
+            console.warn('DB not connected, skipping user save in registerUser.');
+        }
+
+        return user;
     } catch (error) {
-        console.error('Error in autoRegister:', error);
+        console.error('Error in registerUser:', error);
         throw error;
     }
 };
 
 module.exports = {
-    autoRegister,
+    registerUser,
     rollHunter
 };
