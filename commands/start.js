@@ -1,41 +1,45 @@
+const { SlashCommandBuilder } = require('discord.js');
 const { registerUser } = require('../services/userService');
-const { EmbedBuilder } = require('discord.js');
+const { createWelcomeEmbed, createErrorEmbed } = require('../utils/embedBuilder');
 const User = require('../models/User');
 
 module.exports = {
     name: 'start',
-    description: 'Begin your journey as a Hunter!',
+    data: new SlashCommandBuilder()
+        .setName('start')
+        .setDescription('Begin your journey as a Hunter!'),
+
     async execute(ctx) {
         const { userId, user, reply } = ctx;
-        const existingUser = await User.findOne({ userId });
-
-        if (existingUser) {
-            return reply({
-                content: '❌ You have already started your journey!',
-                ephemeral: true
-            });
-        }
 
         try {
+            // Check if user exists
+            const existingUser = await User.findOne({ userId });
+
+            if (existingUser) {
+                return reply({
+                    embeds: [createErrorEmbed('You have already started your journey!')],
+                    ephemeral: true
+                });
+            }
+
+            // Start journey logic
             const dbUser = await registerUser(user);
             const starter = dbUser.hunters[0];
 
-            const welcomeEmbed = new EmbedBuilder()
-                .setTitle('🎮 Welcome to Solo Leveling RPG!')
-                .setDescription(`You received your first hunter: **${starter.name}** (${starter.rarity}) - Level 1`)
-                .addFields(
-                    { name: 'Getting Started', value: '• Use `/hunt` to battle monsters\n• Earn XP and gold from battles\n• Level up your hunters\n• Collect more hunters from `/shop`' },
-                    { name: 'New Player Bonus', value: '🎁 20 hunts per day (for 24 hours)\n💰 100 starting gold' }
-                )
-                .setThumbnail(user.displayAvatarURL?.() || null)
-                .setColor('#0099ff')
-                .setFooter({ text: 'Use /help for the full command list.' });
-
+            // Build and send Welcome Message
+            const welcomeEmbed = createWelcomeEmbed(user, starter);
             await reply({ embeds: [welcomeEmbed] });
+
         } catch (error) {
-            console.error(error);
+            console.error('Error in /start command:', error);
+
+            const errorMessage = error.message === 'User already registered'
+                ? 'You have already started your journey!'
+                : 'An error occurred while starting your journey. Please try again later.';
+
             await reply({
-                content: '❌ An error occurred while starting your journey. Please try again later.',
+                embeds: [createErrorEmbed(errorMessage)],
                 ephemeral: true
             });
         }
