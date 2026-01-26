@@ -39,6 +39,50 @@ if (mongoUri && !mongoUri.includes('your_')) {
     console.warn('⚠️ MONGODB_URI not set or placeholder. Database features may not work.');
 }
 
+/**
+ * Shared Command Executor
+ * Normalizes context between Interactions and Messages
+ */
+const executeCommand = async (command, input, args = []) => {
+    const isInteraction = input.isChatInputCommand?.() || input.isCommand?.();
+
+    const ctx = {
+        userId: isInteraction ? input.user.id : input.author.id,
+        user: isInteraction ? input.user : input.author,
+        guildId: input.guildId,
+        args: args,
+        input: input,
+        isInteraction,
+        reply: async (payload) => {
+            if (isInteraction) {
+                if (input.replied || input.deferred) {
+                    return await input.followUp(payload);
+                }
+                return await input.reply(payload);
+            } else {
+                return await input.reply(payload);
+            }
+        }
+    };
+
+    try {
+        await command.execute(ctx);
+    } catch (error) {
+        console.error(`Error executing command ${command.name}:`, error);
+        const errorMsg = '❌ There was an error while executing this command!';
+
+        if (isInteraction) {
+            if (input.replied || input.deferred) {
+                await input.followUp({ content: errorMsg, ephemeral: true });
+            } else {
+                await input.reply({ content: errorMsg, ephemeral: true });
+            }
+        } else {
+            await input.reply(errorMsg);
+        }
+    }
+};
+
 // interactionCreate Listener (Slash Commands)
 client.on('interactionCreate', async interaction => {
     if (!interaction.isChatInputCommand()) return;
@@ -46,17 +90,7 @@ client.on('interactionCreate', async interaction => {
     const command = client.commands.get(interaction.commandName);
     if (!command) return;
 
-    try {
-        await command.execute(interaction);
-    } catch (error) {
-        console.error(error);
-        const content = '❌ There was an error while executing this command!';
-        if (interaction.replied || interaction.deferred) {
-            await interaction.followUp({ content, ephemeral: true });
-        } else {
-            await interaction.reply({ content, ephemeral: true });
-        }
-    }
+    await executeCommand(command, interaction);
 });
 
 // messageCreate Listener (Prefix Commands)
@@ -69,19 +103,7 @@ client.on('messageCreate', async message => {
     const command = client.commands.get(commandName);
     if (!command) return;
 
-    // Normalize message to match interaction-like structure for the command.execute
-    // This allows the same logic to work for both if written carefully.
-    // For MVP, we pass the raw message, but suggest commands check the type.
-    try {
-        // Add a helper to the message to mimic interaction.reply if needed
-        if (!message.reply_interaction) {
-            message.reply_interaction = (content) => message.reply(content);
-        }
-        await command.execute(message, args);
-    } catch (error) {
-        console.error(error);
-        message.reply('❌ There was an error while executing this command!');
-    }
+    await executeCommand(command, message, args);
 });
 
 client.once('ready', () => {
