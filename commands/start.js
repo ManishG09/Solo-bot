@@ -5,7 +5,8 @@ const User = require('../models/User');
 
 module.exports = {
     name: 'start',
-    data: new SlashCommandBuilder()
+    description: 'Begin your journey as a Hunter!',
+    slashData: new SlashCommandBuilder()
         .setName('start')
         .setDescription('Begin your journey as a Hunter!'),
 

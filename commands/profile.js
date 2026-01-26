@@ -1,10 +1,7 @@
-const { checkRegistration } = require('../utils/validators');
-
 module.exports = {
     name: 'profile',
+    description: 'View player stats and hunters',
     async execute(ctx) {
-        if (!await checkRegistration(ctx)) return;
-
         // TODO: Implement profile logic
     }
 };

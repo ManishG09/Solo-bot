@@ -39,11 +39,13 @@ if (mongoUri && !mongoUri.includes('your_')) {
     console.warn('⚠️ MONGODB_URI not set or placeholder. Database features may not work.');
 }
 
+const { checkRegistration } = require('./utils/validators');
+
 /**
- * Shared Command Executor
- * Normalizes context between Interactions and Messages
+ * Shared Command Handler
+ * Normalizes context and enforces registration gatekeeping
  */
-const executeCommand = async (command, input, args = []) => {
+const handleCommand = async (command, input, args = []) => {
     const isInteraction = input.isChatInputCommand?.() || input.isCommand?.();
 
     const ctx = {
@@ -60,10 +62,17 @@ const executeCommand = async (command, input, args = []) => {
                 }
                 return await input.reply(payload);
             } else {
+                // message.channel.send behavior via bot.reply normalization
                 return await input.reply(payload);
             }
         }
     };
+
+    // Registration Gatekeeper (Block all except /start or !start)
+    if (command.name !== 'start') {
+        const registered = await checkRegistration(ctx);
+        if (!registered) return;
+    }
 
     try {
         await command.execute(ctx);
@@ -90,7 +99,7 @@ client.on('interactionCreate', async interaction => {
     const command = client.commands.get(interaction.commandName);
     if (!command) return;
 
-    await executeCommand(command, interaction);
+    await handleCommand(command, interaction);
 });
 
 // messageCreate Listener (Prefix Commands)
@@ -103,7 +112,7 @@ client.on('messageCreate', async message => {
     const command = client.commands.get(commandName);
     if (!command) return;
 
-    await executeCommand(command, message, args);
+    await handleCommand(command, message, args);
 });
 
 client.once('ready', () => {
