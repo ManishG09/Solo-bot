@@ -108,10 +108,76 @@ const createPackOpeningEmbed = (hunter) => {
         .setThumbnail(null); // Could add hunter image here
 };
 
+const createHuntPrepEmbed = (hunter, monster) => {
+    return new EmbedBuilder()
+        .setTitle('🏹 Hunt Preparation')
+        .setDescription('A wild monster appears! Prepare for battle.')
+        .addFields(
+            {
+                name: `👤 Hunter: ${hunter.name}`,
+                value: `HP: ${hunter.maxHp} | ATK: ${hunter.attack} | DEF: ${hunter.defense}`,
+                inline: true
+            },
+            {
+                name: `👾 Monster: ${monster.name}`,
+                value: `HP: ${monster.maxHp} | ATK: ${monster.attack} | DEF: ${monster.defense}`,
+                inline: true
+            }
+        )
+        .setColor('#34495e')
+        .setFooter({ text: 'React with buttons below to start, flee, or reroll (50g).' });
+};
+
+const createBattleEmbed = (turnData, hunter, monster) => {
+    // Simple HP bar helper
+    const hpBar = (current, max) => {
+        const segments = 10;
+        const filled = Math.max(0, Math.min(segments, Math.round((current / max) * segments)));
+        return '🟩'.repeat(filled) + '⬜'.repeat(segments - filled);
+    };
+
+    const embed = new EmbedBuilder()
+        .setTitle(`⚔️ Battle: Turn ${turnData.turn}`)
+        .addFields(
+            {
+                name: `${hunter.emoji} ${hunter.name}`,
+                value: `${hpBar(turnData.hunterHp, hunter.maxHp)}\n${turnData.hunterHp}/${hunter.maxHp} HP`,
+                inline: true
+            },
+            {
+                name: `${monster.emoji || '👾'} ${monster.name}`,
+                value: `${hpBar(turnData.monsterHp, monster.maxHp)}\n${turnData.monsterHp}/${monster.maxHp} HP`,
+                inline: true
+            }
+        )
+        .setColor('#e74c3c');
+
+    // Add recent logs
+    const logs = turnData.actions.map(a => `${a.attacker} dealt ${a.damage} damage to ${a.defender}${a.dodged ? ' (DODGED!)' : ''}${a.special ? ' (SPECIAL!)' : ''}`).join('\n');
+    embed.setDescription(logs || 'Waiting for first action...');
+
+    return embed;
+};
+
+const createHuntResultEmbed = (winner, rewards, hunter, monster) => {
+    const isWin = winner === 'hunter';
+    return new EmbedBuilder()
+        .setTitle(isWin ? '🏆 Victory!' : '💀 Defeat...')
+        .setDescription(isWin ? `You successfully hunted the ${monster.name}!` : `The ${monster.name} was too strong...`)
+        .addFields(
+            { name: 'Rewards', value: `💰 Gold: ${rewards.gold}\n✨ XP: ${rewards.xp}` }
+        )
+        .setColor(isWin ? '#2ecc71' : '#c0392b')
+        .setFooter({ text: `Final Stats: ${hunter.name} at ${hunter.hp} HP.` });
+};
+
 module.exports = {
     createWelcomeEmbed,
     createErrorEmbed,
     createProfileEmbed,
     createShopEmbed,
-    createPackOpeningEmbed
+    createPackOpeningEmbed,
+    createHuntPrepEmbed,
+    createBattleEmbed,
+    createHuntResultEmbed
 };

@@ -57,7 +57,26 @@ const formatHunterInstance = (template) => {
     };
 };
 
+/**
+ * Calculates rewards for a battle.
+ * @param {number} monsterLevel 
+ * @param {string} result - 'win' or 'loss'
+ */
+const calculateBattleRewards = (monsterLevel, result) => {
+    if (result === 'win') {
+        // 15-70 gold (scales with level: approx 15 + level * 5)
+        const baseGold = 15;
+        const gold = Math.floor(baseGold + (monsterLevel * 5) + (Math.random() * 10));
+        const xp = 20 + (monsterLevel * 10);
+        return { gold, xp };
+    } else {
+        // Consolation prize
+        return { gold: 5, xp: 5 };
+    }
+};
+
 module.exports = {
     rollHunterForPack,
-    formatHunterInstance
+    formatHunterInstance,
+    calculateBattleRewards
 };
