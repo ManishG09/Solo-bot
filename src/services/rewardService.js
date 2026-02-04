@@ -121,11 +121,25 @@ const rollItemDrop = (source, rank = 'E') => {
     return generateItem(rarity, type);
 };
 
+/**
+ * Get shadow fragment reward for gacha pulls.
+ * @param {string} pullType - 'single' or 'multi'
+ * @returns {number}
+ */
+const getShadowFragmentReward = (pullType) => {
+    const range = pullType === 'multi'
+        ? CONSTANTS.FRAGMENT_REWARDS.MULTI_PULL
+        : CONSTANTS.FRAGMENT_REWARDS.SINGLE_PULL;
+
+    return Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+};
+
 module.exports = {
     rollHunterForPack,
     formatHunterInstance,
     calculateBattleRewards,
-    rollItemDrop
+    rollItemDrop,
+    getShadowFragmentReward
 };
 
 

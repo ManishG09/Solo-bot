@@ -7,6 +7,7 @@ const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, Embed
 const User = require('../models/User');
 const GachaService = require('../services/gachaService');
 const CONSTANTS = require('../utils/constants');
+const { getShadowFragmentReward } = require('../services/rewardService');
 
 module.exports = {
     name: 'draw',
@@ -107,11 +108,14 @@ module.exports = {
             results = [await GachaService.singlePull(dbUser)];
         }
 
+        const fragmentReward = getShadowFragmentReward(pullType);
+        dbUser.shadowFragments = (dbUser.shadowFragments || 0) + fragmentReward;
+
         // Save user
         await dbUser.save();
 
         // Create result embed
-        const resultEmbed = this.createResultEmbed(results, dbUser, pullType);
+        const resultEmbed = this.createResultEmbed(results, dbUser, pullType, fragmentReward);
 
         if (reply) {
             return reply({ embeds: [resultEmbed], components: [] });
@@ -122,7 +126,7 @@ module.exports = {
         }
     },
 
-    createResultEmbed(results, dbUser, pullType) {
+    createResultEmbed(results, dbUser, pullType, fragmentReward = 0) {
         // Find best pull for color
         const rarityOrder = ['SSR', 'Epic', 'Rare', 'Common'];
         const bestResult = results.reduce((best, curr) => {
@@ -166,6 +170,10 @@ module.exports = {
         const ssrCount = grouped.SSR.length;
         if (ssrCount > 0) {
             embed.setAuthor({ name: `🎉 ${ssrCount > 1 ? `${ssrCount}x SSR PULL!` : 'SSR PULL!'}` });
+        }
+
+        if (fragmentReward > 0) {
+            description += `\n**Shadow Fragments:** +${fragmentReward} (Total: ${dbUser.shadowFragments || 0})\n`;
         }
 
         embed.setDescription(description || 'No results to display.');
