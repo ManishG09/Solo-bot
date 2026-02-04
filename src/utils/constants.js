@@ -396,6 +396,13 @@ module.exports = {
         GOLD_MULTIPLIER: 2.0
     },
 
+    // Shadow Fragment System
+    FRAGMENT_REWARDS: {
+        SINGLE_PULL: { min: 1, max: 3 },
+        MULTI_PULL: { min: 10, max: 30 }
+    },
+    SHADOW_PACK_COST: 200,
+
     KEY_DROP_CHANCE: 0.40,
 
     // Daily Quest System
