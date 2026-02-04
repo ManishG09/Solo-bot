@@ -137,3 +137,17 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Git worktrees
+.worktrees/
+
+# Local agent/tooling artifacts
+.agent/
+.claude/
+bot_log.txt
+bot_log_utf8.txt
+debug_trace.txt
+fresh_log.txt
+verify_output.txt
+nul
+get-guilds.js
