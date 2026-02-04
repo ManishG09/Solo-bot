@@ -402,6 +402,15 @@ module.exports = {
         MULTI_PULL: { min: 10, max: 30 }
     },
     SHADOW_PACK_COST: 200,
+    SHADOW_PACK: {
+        RATES: { Common: 0.50, Rare: 0.35, Epic: 0.13, Legendary: 0.02 },
+        POOL: {
+            Common: ['Goblin Soldier', 'Skeleton Grunt', 'Slime'],
+            Rare: ['Orc Warrior', 'Flame Imp', 'Ice Wolf'],
+            Epic: ['Shadow Knight', 'Phoenix Hatchling', 'Stone Golem'],
+            Legendary: ['Dungeon Break Boss (Weakened)']
+        }
+    },
 
     KEY_DROP_CHANCE: 0.40,
 
