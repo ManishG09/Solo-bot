@@ -268,14 +268,9 @@ async function handlePull(ctx) {
     dbUser.shadows.push(shadow);
     await dbUser.save();
 
-    const embed = new EmbedBuilder()
-        .setColor('#613583')
-        .setTitle('🌑 Shadow Pull')
-        .setDescription(`You obtained **${shadow.name}** (${shadow.rarity})`)
-        .addFields(
-            { name: 'Fragments Left', value: `${dbUser.shadowFragments}`, inline: true },
-            { name: 'Level', value: `${shadow.level}`, inline: true }
-        );
+    const { createShadowPullEmbed } = require('../utils/embedBuilder');
+    const embed = createShadowPullEmbed(shadow, dbUser.shadowFragments)
+        .addFields({ name: 'Level', value: `${shadow.level}`, inline: true });
 
     return reply({ embeds: [embed] });
 }

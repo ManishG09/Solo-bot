@@ -684,6 +684,14 @@ const createSkipConfirmEmbed = () => {
         .setFooter({ text: 'This cannot be undone.' });
 };
 
+const createShadowPullEmbed = (shadow, fragmentsRemaining) => {
+    return new EmbedBuilder()
+        .setTitle('🌑 Shadow Pull')
+        .setDescription(`You obtained **${shadow.name}** (${shadow.rarity})`)
+        .addFields({ name: 'Fragments Left', value: `${fragmentsRemaining}`, inline: true })
+        .setColor('#613583');
+};
+
 module.exports = {
     createWelcomeEmbed,
     createErrorEmbed,
@@ -710,7 +718,8 @@ module.exports = {
     createAriseSuccessEmbed,
     createAriseFailureEmbed,
     createTutorialCompleteEmbed,
-    createSkipConfirmEmbed
+    createSkipConfirmEmbed,
+    createShadowPullEmbed
 };
 
 
