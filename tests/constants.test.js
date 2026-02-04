@@ -29,4 +29,15 @@ describe('CONSTANTS', () => {
             });
         });
     });
+
+    describe('STAMINA_COSTS', () => {
+        it('should have updated activity costs', () => {
+            expect(CONSTANTS.STAMINA_COSTS).toBeDefined();
+            expect(CONSTANTS.STAMINA_COSTS.HUNT).toBe(5);
+            expect(CONSTANTS.STAMINA_COSTS.GATE_F).toBe(10);
+            expect(CONSTANTS.STAMINA_COSTS.GATE_E).toBe(15);
+            expect(CONSTANTS.STAMINA_COSTS.GATE_S).toBe(100);
+            expect(CONSTANTS.STAMINA_COSTS.TOWER).toBe(3);
+        });
+    });
 });

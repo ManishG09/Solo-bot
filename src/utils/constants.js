@@ -49,6 +49,19 @@ module.exports = {
         S: 2.0
     },
 
+    // Stamina costs by activity
+    STAMINA_COSTS: {
+        HUNT: 5,
+        GATE_F: 10,
+        GATE_E: 15,
+        GATE_D: 25,
+        GATE_C: 40,
+        GATE_B: 60,
+        GATE_A: 80,
+        GATE_S: 100,
+        TOWER: 3
+    },
+
     ICONS: {
         MAGE: '🔮',
         ASSASSIN: '🗡️',
