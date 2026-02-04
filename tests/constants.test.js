@@ -1,0 +1,32 @@
+const CONSTANTS = require('../src/utils/constants');
+
+describe('CONSTANTS', () => {
+    describe('RANKS', () => {
+        it('should include F as the first rank', () => {
+            expect(CONSTANTS.RANKS).toBeDefined();
+            expect(CONSTANTS.RANKS[0]).toBe('F');
+            expect(CONSTANTS.RANKS).toEqual(['F', 'E', 'D', 'C', 'B', 'A', 'S']);
+        });
+    });
+
+    describe('STAMINA_BASE', () => {
+        it('should have stamina values for all ranks including F', () => {
+            expect(CONSTANTS.STAMINA_BASE).toBeDefined();
+            expect(CONSTANTS.STAMINA_BASE.F).toBe(50);
+            expect(CONSTANTS.STAMINA_BASE.E).toBe(60);
+            expect(CONSTANTS.STAMINA_BASE.S).toBe(150);
+        });
+    });
+
+    describe('RANK_REQUIREMENTS', () => {
+        it('should have requirements for F to E rank-up', () => {
+            expect(CONSTANTS.RANK_REQUIREMENTS).toBeDefined();
+            expect(CONSTANTS.RANK_REQUIREMENTS['F']).toEqual({
+                level: 5,
+                gates: 5,
+                tower: 5,
+                gold: 1000
+            });
+        });
+    });
+});
