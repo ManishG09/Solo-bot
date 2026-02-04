@@ -167,6 +167,20 @@ const initializeBattle = async (hunter, enemies, shadowSquad = [], itemBonuses =
     return battleState;
 };
 
+const applyShadowResonance = (hunter, shadow) => {
+    const ratio = 0.10;
+    return {
+        ...hunter,
+        attack: Math.floor(hunter.attack + ((shadow.attack || 0) * ratio)),
+        defense: Math.floor(hunter.defense + ((shadow.defense || 0) * ratio)),
+        maxHp: Math.floor(hunter.maxHp + ((shadow.maxHp || 0) * ratio))
+    };
+};
+
+const rollShadowAssist = (chance = 0.30) => {
+    return Math.random() < chance;
+};
+
 const prepareCombatant = (source, type, id, shadowSquad = [], context = 'NORMAL', itemBonuses = null) => {
     const s = source.toObject ? source.toObject() : source;
 
@@ -364,7 +378,7 @@ const executeTurn = (battleState) => {
         // -- Shadow Assist (Antigravity Core) --
         // 25% chance for a shadow from the squad to follow-up after Hunter's turn
         if (combatant.type === 'hunter' && battleState.shadows && battleState.shadows.length > 0) {
-            if (Math.random() < 0.25) {
+            if (rollShadowAssist(0.30)) {
                 const shadow = battleState.shadows[Math.floor(Math.random() * battleState.shadows.length)];
                 const targets = battleState.enemies.filter(e => e.isAlive);
 
@@ -1129,6 +1143,8 @@ module.exports = {
     syncHunterStats,
     prepareCombatant,
     calculateDamage,
+    applyShadowResonance,
+    rollShadowAssist,
     simulateBattle: (h, m) => { return initializeBattle(h, [m]); }
 };
 
