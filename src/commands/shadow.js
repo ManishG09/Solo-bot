@@ -1,6 +1,15 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, ComponentType } = require('discord.js');
 const SystemUI = require('../services/systemUI');
 const statCalculator = require('../utils/statCalculator');
+const CONSTANTS = require('../utils/constants');
+const { rollShadowFromPack } = require('../services/shadowPackService');
+
+const SHADOW_BASE_ATTRS = {
+    Common: { str: 10, vit: 10, agi: 10, int: 10, per: 10 },
+    Rare: { str: 12, vit: 12, agi: 12, int: 12, per: 12 },
+    Epic: { str: 14, vit: 14, agi: 14, int: 14, per: 14 },
+    Legendary: { str: 16, vit: 16, agi: 16, int: 16, per: 16 }
+};
 
 // --- Helper: Calculate Shadow CP ---
 const getShadowCP = (s) => Math.floor(s.str + s.vit + s.agi + s.int + s.per);
@@ -209,6 +218,68 @@ async function handleSquad(ctx) {
     });
 }
 
+async function handlePull(ctx) {
+    const { dbUser, reply } = ctx;
+
+    const cost = CONSTANTS.SHADOW_PACK_COST;
+    const currentFragments = dbUser.shadowFragments || 0;
+
+    if (currentFragments < cost) {
+        return reply({
+            embeds: [SystemUI.createSystemEmbed(
+                'Not Enough Fragments',
+                `You need **${cost}** Shadow Fragments to pull.\nYou have **${currentFragments}**.`,
+                'WARNING_RED'
+            )],
+            ephemeral: true
+        });
+    }
+
+    const pulled = rollShadowFromPack();
+    const base = SHADOW_BASE_ATTRS[pulled.rarity] || SHADOW_BASE_ATTRS.Common;
+
+    const shadow = {
+        shadowId: Date.now(),
+        name: pulled.name,
+        rarity: pulled.rarity,
+        level: 1,
+        str: base.str,
+        vit: base.vit,
+        agi: base.agi,
+        int: base.int,
+        per: base.per,
+        acquiredAt: new Date()
+    };
+
+    const stats = statCalculator.calculateCombatStats(shadow, {
+        rarity: shadow.rarity,
+        ascension: 0,
+        entityType: 'SHADOW_SOLO',
+        applyInternalScale: false
+    });
+
+    shadow.maxHp = stats.maxHp;
+    shadow.attack = stats.attack;
+    shadow.defense = stats.defense;
+    shadow.speed = stats.speed;
+
+    dbUser.shadowFragments = currentFragments - cost;
+    dbUser.shadows = dbUser.shadows || [];
+    dbUser.shadows.push(shadow);
+    await dbUser.save();
+
+    const embed = new EmbedBuilder()
+        .setColor('#613583')
+        .setTitle('🌑 Shadow Pull')
+        .setDescription(`You obtained **${shadow.name}** (${shadow.rarity})`)
+        .addFields(
+            { name: 'Fragments Left', value: `${dbUser.shadowFragments}`, inline: true },
+            { name: 'Level', value: `${shadow.level}`, inline: true }
+        );
+
+    return reply({ embeds: [embed] });
+}
+
 module.exports = {
     name: 'shadow',
     description: 'Manage your shadow army and squad',
@@ -216,7 +287,8 @@ module.exports = {
         .setName('shadow')
         .setDescription('Manage your shadow army and squad')
         .addSubcommand(sub => sub.setName('list').setDescription('View all your shadows'))
-        .addSubcommand(sub => sub.setName('squad').setDescription('View and manage your active shadow squad')),
+        .addSubcommand(sub => sub.setName('squad').setDescription('View and manage your active shadow squad'))
+        .addSubcommand(sub => sub.setName('pull').setDescription('Use shadow fragments to pull a shadow pack')),
 
     async execute(ctx) {
         const { input } = ctx;
@@ -224,5 +296,6 @@ module.exports = {
 
         if (subcommand === 'list') return handleList(ctx);
         if (subcommand === 'squad') return handleSquad(ctx);
+        if (subcommand === 'pull') return handlePull(ctx);
     }
 };
