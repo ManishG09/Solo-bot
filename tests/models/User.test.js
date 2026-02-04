@@ -21,4 +21,10 @@ describe('User Model Schema', () => {
         expect(schema.shadowFragments).toBeDefined();
         expect(schema.shadowFragments.default).toBe(0);
     });
+
+    it('should have associationRank field defaulting to F', () => {
+        const schema = User.schema.obj;
+        expect(schema.associationRank.default).toBe('F');
+        expect(schema.associationRank.enum).toContain('F');
+    });
 });

@@ -1,0 +1,320 @@
+[
+  {
+    "skillId": 1,
+    "name": "Savage Impact",
+    "description": "A brutal strike fueled by raw power.",
+    "unlockLevel": 10,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "str * 1",
+      "scaling": "str",
+      "multiplier": 3.1
+    },
+    "effects": [],
+    "combatLog": "{user} unleashes Savage Impact on {target}!",
+    "jobClass": ["Fighter"],
+    "element": "Neutral"
+  },
+  {
+    "skillId": 2,
+    "name": "Predators Howl",
+    "description": "A fierce howl that boosts the hunter.",
+    "unlockLevel": 20,
+    "manaCost": 100,
+    "type": "self_buff",
+    "damageType": "physical",
+    "formula": {
+      "base": "str * 1",
+      "scaling": "str",
+      "multiplier": 1.0
+    },
+    "effects": [
+      {
+        "type": "attack_buff",
+        "value": 6,
+        "duration": 8
+      }
+    ],
+    "combatLog": "{user} lets out a predatory howl!",
+    "jobClass": ["Fighter"],
+    "element": "Neutral"
+  },
+  {
+    "skillId": 3,
+    "name": "Beast King Overrun",
+    "description": "A feral burst that overwhelms the target.",
+    "unlockLevel": 30,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "str * 1",
+      "scaling": "str",
+      "multiplier": 4.4
+    },
+    "effects": [],
+    "combatLog": "{user} crushes {target} with Beast King Overrun!",
+    "jobClass": ["Fighter"],
+    "element": "Neutral"
+  },
+  {
+    "skillId": 4,
+    "name": "Flame Spear",
+    "description": "A focused burst of fire.",
+    "unlockLevel": 10,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "magical",
+    "formula": {
+      "base": "int * 1",
+      "scaling": "int",
+      "multiplier": 3.0
+    },
+    "effects": [],
+    "combatLog": "{user} pierces {target} with Flame Spear!",
+    "jobClass": ["Mage"],
+    "element": "Fire"
+  },
+  {
+    "skillId": 5,
+    "name": "Scorch Sigil",
+    "description": "Marks the enemy with burning flames.",
+    "unlockLevel": 20,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "magical",
+    "formula": {
+      "base": "int * 1",
+      "scaling": "int",
+      "multiplier": 0
+    },
+    "effects": [
+      {
+        "type": "burn",
+        "chance": 1.0,
+        "duration": 8
+      }
+    ],
+    "combatLog": "{user} brands {target} with Scorch Sigil!",
+    "jobClass": ["Mage"],
+    "element": "Fire"
+  },
+  {
+    "skillId": 6,
+    "name": "Arcane Incineration",
+    "description": "Weakens the target to take more magic damage.",
+    "unlockLevel": 30,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "magical",
+    "formula": {
+      "base": "int * 1",
+      "scaling": "int",
+      "multiplier": 0
+    },
+    "effects": [
+      {
+        "type": "defense_break",
+        "value": 10,
+        "duration": 6
+      }
+    ],
+    "combatLog": "{user} casts Arcane Incineration on {target}!",
+    "jobClass": ["Mage"],
+    "element": "Fire"
+  },
+  {
+    "skillId": 7,
+    "name": "Silent Cut",
+    "description": "A swift assassin strike.",
+    "unlockLevel": 10,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "agi * 1",
+      "scaling": "agi",
+      "multiplier": 3.2
+    },
+    "effects": [],
+    "combatLog": "{user} hits {target} with Silent Cut!",
+    "jobClass": ["Assassin"],
+    "element": "Wind"
+  },
+  {
+    "skillId": 8,
+    "name": "Weak Point",
+    "description": "Exposes the enemy to increased damage.",
+    "unlockLevel": 20,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "agi * 1",
+      "scaling": "agi",
+      "multiplier": 0
+    },
+    "effects": [
+      {
+        "type": "defense_break",
+        "value": 7,
+        "duration": 6
+      }
+    ],
+    "combatLog": "{user} exposes {target} with Weak Point!",
+    "jobClass": ["Assassin"],
+    "element": "Wind"
+  },
+  {
+    "skillId": 9,
+    "name": "Death Approach",
+    "description": "A lethal finishing blow.",
+    "unlockLevel": 30,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "agi * 1",
+      "scaling": "agi",
+      "multiplier": 4.6
+    },
+    "effects": [],
+    "combatLog": "{user} executes Death Approach on {target}!",
+    "jobClass": ["Assassin"],
+    "element": "Wind"
+  },
+  {
+    "skillId": 10,
+    "name": "Draw Sword",
+    "description": "A clean and powerful slash.",
+    "unlockLevel": 10,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "str * 1",
+      "scaling": "str",
+      "multiplier": 3.2
+    },
+    "effects": [],
+    "combatLog": "{user} cuts {target} with Draw Sword!",
+    "jobClass": ["Fighter"],
+    "element": "Neutral"
+  },
+  {
+    "skillId": 11,
+    "name": "Killing Intent",
+    "description": "Weakens the enemy under pressure.",
+    "unlockLevel": 20,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "str * 1",
+      "scaling": "str",
+      "multiplier": 0
+    },
+    "effects": [
+      {
+        "type": "defense_break",
+        "value": 6,
+        "duration": 8
+      }
+    ],
+    "combatLog": "{user} crushes morale with Killing Intent!",
+    "jobClass": ["Fighter"],
+    "element": "Neutral"
+  },
+  {
+    "skillId": 12,
+    "name": "Execution Stance",
+    "description": "A devastating finishing technique.",
+    "unlockLevel": 30,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "str * 1",
+      "scaling": "str",
+      "multiplier": 4.6
+    },
+    "effects": [],
+    "combatLog": "{user} finishes with Execution Stance on {target}!",
+    "jobClass": ["Fighter"],
+    "element": "Neutral"
+  },
+  {
+    "skillId": 13,
+    "name": "Goliath Guard",
+    "description": "Raises defenses to withstand heavy blows.",
+    "unlockLevel": 10,
+    "manaCost": 100,
+    "type": "self_buff",
+    "damageType": "physical",
+    "formula": {
+      "base": "vit * 1",
+      "scaling": "vit",
+      "multiplier": 1.0
+    },
+    "effects": [
+      {
+        "type": "defense_buff",
+        "value": 12,
+        "duration": 6
+      }
+    ],
+    "combatLog": "{user} fortifies with Goliath Guard!",
+    "jobClass": ["Tank"],
+    "element": "Neutral"
+  },
+  {
+    "skillId": 14,
+    "name": "Iron Provocation",
+    "description": "Forces openings in enemy defenses.",
+    "unlockLevel": 20,
+    "manaCost": 100,
+    "type": "single_damage",
+    "damageType": "physical",
+    "formula": {
+      "base": "vit * 1",
+      "scaling": "vit",
+      "multiplier": 0
+    },
+    "effects": [
+      {
+        "type": "defense_break",
+        "value": 10,
+        "duration": 8
+      }
+    ],
+    "combatLog": "{user} applies Iron Provocation to {target}!",
+    "jobClass": ["Tank"],
+    "element": "Neutral"
+  },
+  {
+    "skillId": 15,
+    "name": "Absolute Bulwark",
+    "description": "A massive defensive stance.",
+    "unlockLevel": 30,
+    "manaCost": 100,
+    "type": "self_buff",
+    "damageType": "physical",
+    "formula": {
+      "base": "vit * 1",
+      "scaling": "vit",
+      "multiplier": 1.0
+    },
+    "effects": [
+      {
+        "type": "defense_buff",
+        "value": 15,
+        "duration": 5
+      }
+    ],
+    "combatLog": "{user} becomes unshakable with Absolute Bulwark!",
+    "jobClass": ["Tank"],
+    "element": "Neutral"
+  }
+]

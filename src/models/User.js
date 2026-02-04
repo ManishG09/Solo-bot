@@ -206,7 +206,7 @@ const UserSchema = new mongoose.Schema({
     }],
 
     // Association System  
-    associationRank: { type: String, enum: ['E', 'D', 'C', 'B', 'A', 'S'], default: 'E' },
+    associationRank: { type: String, enum: ['F', 'E', 'D', 'C', 'B', 'A', 'S'], default: 'F' },
     hunterClass: { type: String, enum: ['Mage', 'Assassin', 'Tank', 'Fighter'], default: 'Fighter' },
     reputation: { type: Number, default: 0 },
     commendationMedals: { type: Number, default: 0 },

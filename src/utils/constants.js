@@ -140,8 +140,8 @@ module.exports = {
 
     // Association System
     ASSOCIATION: {
-        RANK_STARS: { E: 1, D: 2, C: 3, B: 4, A: 5, S: 6 },
-        RANK_WEIGHTS: { E: 0.40, D: 0.30, C: 0.20, B: 0.07, A: 0.025, S: 0.005 },
+        RANK_STARS: { F: 0, E: 1, D: 2, C: 3, B: 4, A: 5, S: 6 },
+        RANK_WEIGHTS: { F: 1.0, E: 0.0, D: 0.0, C: 0.0, B: 0.0, A: 0.0, S: 0.0 },
         RETEST_COST: 500,
         RETEST_MIN_LEVEL: 15,
         RANK_REQUIREMENTS: {
@@ -361,6 +361,11 @@ module.exports = {
 
     // Gate System
     GATES: {
+        F: [
+            { id: 'F-1', name: "Rat Burrow", boss: { name: 'Giant Rat', emoji: '🐀', type: 'Nature', hpMod: 1.10, atkMod: 1.05, defMod: 1.00, speedMod: 1.1, baseHp: 40, baseAtk: 6, baseDef: 2, baseSpeed: 12 } },
+            { id: 'F-2', name: "Insect Hive", boss: { name: 'Queen Beetle', emoji: '🪲', type: 'Nature', hpMod: 1.15, atkMod: 1.00, defMod: 1.10, speedMod: 0.9, baseHp: 50, baseAtk: 5, baseDef: 4, baseSpeed: 8 } },
+            { id: 'F-3', name: "Abandoned Mine", boss: { name: 'Cave Crawler', emoji: '🕷️', type: 'Dark', hpMod: 1.08, atkMod: 1.08, defMod: 0.95, speedMod: 1.0, baseHp: 35, baseAtk: 7, baseDef: 2, baseSpeed: 10 } }
+        ],
         E: [
             { id: 'E-1', name: "Goblin's Lair", boss: { name: 'Goblin Chief', emoji: '👹', type: 'Nature', hpMod: 1.20, atkMod: 1.10, defMod: 1.05, speedMod: 1.0, baseHp: 80, baseAtk: 12, baseDef: 3, baseSpeed: 15 } },
             { id: 'E-2', name: "Slime Cavern", boss: { name: 'King Slime', emoji: '💧', type: 'Water', hpMod: 1.15, atkMod: 1.05, defMod: 1.15, speedMod: 0.9, baseHp: 70, baseAtk: 10, baseDef: 5, baseSpeed: 12 } },

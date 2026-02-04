@@ -1,0 +1,23 @@
+[
+  { "mobId": 1, "name": "Goblin Warrior", "type": "Beast", "minPlayerLevel": 1, "skill": { "name": "Crude Slash", "type": "BURST", "scalingStat": "ATK", "multiplier": 2.2 } },
+  { "mobId": 2, "name": "Goblin Archer", "type": "Beast", "minPlayerLevel": 1, "skill": { "name": "Poison Arrow", "type": "DEBUFF", "effect": { "enemyDamageTakenPercent": 6, "duration": 6 } } },
+  { "mobId": 3, "name": "Orc Brute", "type": "Humanoid", "minPlayerLevel": 1, "skill": { "name": "Heavy Smash", "type": "BURST", "scalingStat": "ATK", "multiplier": 2.6 } },
+  { "mobId": 4, "name": "Orc Guard", "type": "Humanoid", "minPlayerLevel": 1, "skill": { "name": "Iron Guard", "type": "SELF_BUFF", "effect": { "damageReductionPercent": 12, "duration": 6 } } },
+  { "mobId": 5, "name": "Shadow Wolf", "type": "Beast", "minPlayerLevel": 1, "skill": { "name": "Shadow Bite", "type": "BURST", "scalingStat": "ATK", "multiplier": 2.4 } },
+  { "mobId": 6, "name": "Dire Wolf", "type": "Beast", "minPlayerLevel": 1, "skill": { "name": "Pack Howl", "type": "SELF_BUFF", "effect": { "damagePercent": 10, "duration": 6 } } },
+  { "mobId": 7, "name": "Undead Soldier", "type": "Undead", "minPlayerLevel": 1, "skill": { "name": "Rotten Strike", "type": "DEBUFF", "effect": { "enemyDamagePercent": -8, "duration": 6 } } },
+  { "mobId": 8, "name": "Undead Mage", "type": "Undead", "minPlayerLevel": 1, "skill": { "name": "Dark Bolt", "type": "BURST", "scalingStat": "SP", "multiplier": 2.8 } },
+  { "mobId": 9, "name": "Skeleton Knight", "type": "Undead", "minPlayerLevel": 1, "skill": { "name": "Bone Shield", "type": "SELF_BUFF", "effect": { "damageReductionPercent": 10, "duration": 6 } } },
+  { "mobId": 10, "name": "Shadow Assassin", "type": "Humanoid", "minPlayerLevel": 1, "skill": { "name": "Backstab", "type": "BURST", "scalingStat": "ATK", "multiplier": 2.9 } },
+  { "mobId": 11, "name": "Dungeon Bat", "type": "Beast", "minPlayerLevel": 1, "skill": { "name": "Screech", "type": "DEBUFF", "effect": { "enemySpeedPercent": -12, "duration": 5 } } },
+  { "mobId": 12, "name": "Giant Spider", "type": "Beast", "minPlayerLevel": 1, "skill": { "name": "Web Trap", "type": "DEBUFF", "effect": { "enemySpeedPercent": -20, "duration": 6 } } },
+  { "mobId": 13, "name": "Poison Lizard", "type": "Beast", "minPlayerLevel": 1, "skill": { "name": "Toxic Bite", "type": "DOT", "effect": { "dotPercentPerSecond": 4, "duration": 6 } } },
+  { "mobId": 14, "name": "Cultist Fanatic", "type": "Humanoid", "minPlayerLevel": 1, "skill": { "name": "Dark Chant", "type": "TEAM_BUFF", "effect": { "allyDamagePercent": 8, "duration": 6 } } },
+  { "mobId": 15, "name": "Fire Imp", "type": "Demon", "minPlayerLevel": 1, "skill": { "name": "Flame Burst", "type": "BURST", "scalingStat": "SP", "multiplier": 2.7 } },
+  { "mobId": 16, "name": "Ice Wraith", "type": "Magic", "minPlayerLevel": 1, "skill": { "name": "Frost Bind", "type": "DEBUFF", "effect": { "enemyDamagePercent": -10, "duration": 6 } } },
+  { "mobId": 17, "name": "Arcane Golem", "type": "Magic", "minPlayerLevel": 1, "skill": { "name": "Mana Pulse", "type": "BURST", "scalingStat": "DEF", "multiplier": 2.4 } },
+  { "mobId": 18, "name": "Stone Guardian", "type": "Magic", "minPlayerLevel": 1, "skill": { "name": "Earth Shield", "type": "SELF_BUFF", "effect": { "damageReductionPercent": 14, "duration": 6 } } },
+  { "mobId": 19, "name": "Blood Hound", "type": "Beast", "minPlayerLevel": 1, "skill": { "name": "Savage Pounce", "type": "BURST", "scalingStat": "ATK", "multiplier": 2.5 } },
+  { "mobId": 20, "name": "Dark Acolyte", "type": "Humanoid", "minPlayerLevel": 1, "skill": { "name": "Hex Weakness", "type": "DEBUFF", "effect": { "enemyDefensePercent": -8, "duration": 6 } } },
+  { "mobId": 21, "name": "Void Spirit", "type": "Magic", "minPlayerLevel": 1, "skill": { "name": "Void Drain", "type": "DOT", "effect": { "dotPercentPerSecond": 5, "duration": 6 } } }
+]
