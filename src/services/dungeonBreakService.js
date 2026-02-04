@@ -8,6 +8,14 @@ const { COLORS } = require('../utils/constants');
 const BASE_BREAK_CHANCE = 0.05; // 5% base chance
 const SCALING_FACTOR = 1.2; // Entity is 120% of player stats
 
+const getDungeonBreakOutcome = (rank = 'E') => {
+    return {
+        isDungeonBreak: Math.random() < BASE_BREAK_CHANCE,
+        ariseEligible: true,
+        rank
+    };
+};
+
 const DungeonBreakService = {
     /**
      * Checks if a Dungeon Break triggers after a gate clear
@@ -151,5 +159,6 @@ const DungeonBreakService = {
 };
 
 module.exports = DungeonBreakService;
+module.exports.getDungeonBreakOutcome = getDungeonBreakOutcome;
 
 
