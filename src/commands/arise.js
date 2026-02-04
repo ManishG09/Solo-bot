@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const SystemUI = require('../services/systemUI');
+const { canArise } = require('../services/necromancyService');
 
 module.exports = {
     name: 'arise',
@@ -16,7 +17,7 @@ module.exports = {
         const target = activeRun?.ariseMonster;
 
         // EXCLUSIVE: Only after Dungeon Break victory in active run
-        if (!activeRun || !activeRun.ariseAvailable || !target || target.origin !== 'dungeon_break') {
+        if (!activeRun || !activeRun.ariseAvailable || !target || !canArise({ isDungeonBreak: target.origin === 'dungeon_break' })) {
             return reply({
                 embeds: [SystemUI.createSystemEmbed(
                     '? Extraction Unavailable',

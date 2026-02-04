@@ -98,6 +98,10 @@ const attemptExtraction = async (user) => {
     }
 };
 
+const canArise = (context) => {
+    return Boolean(context?.isDungeonBreak);
+};
+
 const formatExtractionEmbed = (result, user) => {
     if (result.success) {
         return SystemUI.createSystemEmbed(
@@ -122,5 +126,6 @@ const formatExtractionEmbed = (result, user) => {
 
 module.exports = {
     attemptExtraction,
-    formatExtractionEmbed
+    formatExtractionEmbed,
+    canArise
 };
